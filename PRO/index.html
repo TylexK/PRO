@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Esquina — Comida rápida</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="supabase-config.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="La Esquina, inicio">
+      <span class="brand-mark" aria-hidden="true">LE</span>
+      <span class="brand-name">LA <strong>ESQUINA</strong></span>
+    </a>
+    <nav class="site-nav" id="siteNav" aria-label="Navegación principal">
+      <a href="#menu"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg> Menú</a>
+      <button id="favoritesLink" type="button"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 8.8c0 4.1-8.8 10-8.8 10s-8.8-5.9-8.8-10a4.6 4.6 0 0 1 8.8-1.9 4.6 4.6 0 0 1 8.8 1.9Z"/></svg> Favoritos</button>
+      <a href="#hours"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Horarios</a>
+      <button id="headerWhatsappButton" type="button"><svg class="nav-icon whatsapp-mark" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.4-4.1A8 8 0 1 1 20 11.6Z"/><path d="M9 8.5c.5 2.7 2 4.2 4.7 5l1-1 2 1c-.2 1.3-1.2 2-2.6 1.8-3.8-.6-6.8-3.6-7.4-7.4C6.5 6.5 7.2 5.5 8.5 5.3l1 2-0.5 1.2Z"/></svg> WhatsApp</button>
+      <div class="mobile-category-menu">
+        <p class="eyebrow">CATEGORÍAS</p>
+        <div id="mobileCategoryList"></div>
+      </div>
+    </nav>
+    <div class="header-actions">
+      <button class="header-cart" id="headerCartButton" type="button" aria-controls="cartPanel" aria-haspopup="dialog" aria-expanded="false">
+        <svg class="bag-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
+          <path d="M5 8h14l1 13H4L5 8Z" />
+          <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+        </svg>
+        <span>Mi pedido</span>
+        <span class="header-cart-count" id="headerCartCount">0</span>
+      </button>
+      <button class="menu-toggle" id="menuToggleButton" type="button" aria-label="Abrir navegación" aria-controls="siteNav" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="store-status" id="storeStatus"><span class="status-dot"></span> ABIERTO <b>·</b> RECIBIMOS PEDIDOS</p>
+        <p class="hero-kicker">COMIDA PARA DISFRUTAR</p>
+        <h1 id="page-title">DALE GUSTO<br><span>AL ANTOJO.</span></h1>
+        <p class="hero-description">Salchipapas, burgers y más. Bien servidos, recién hechos y como a ti te gustan.</p>
+        <div class="hero-actions">
+          <a class="hero-primary" href="#menu">Ver menú <span aria-hidden="true">↓</span></a>
+          <button class="hero-secondary" id="heroProductButton" type="button">Ver producto <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="hero-promises">
+          <span><b>01</b> Hecho al momento</span>
+          <span><b>02</b> Antojo resuelto</span>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-photo-frame" aria-roledescription="carrusel" aria-label="Productos destacados">
+          <img class="hero-image" id="heroImage" alt="Salchipapa favorita de La Esquina">
+          <span class="hero-photo-caption" id="heroProductName">Salchipapa clásica</span>
+        </div>
+        <div class="hero-sticker" aria-label="Producto favorito">
+          <span id="heroTag">LA<br>FAVORITA</span>
+          <strong id="heroPrice"></strong>
+        </div>
+        <div class="hero-carousel-controls">
+          <div class="hero-dots" id="heroDots" aria-label="Elegir producto destacado"></div>
+          <div class="hero-arrows">
+            <button type="button" id="heroPrevious" aria-label="Producto anterior">‹</button>
+            <button type="button" id="heroNext" aria-label="Producto siguiente">›</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="category-bar" aria-hidden="true">
+      <div class="category-marquee">
+        <div class="category-marquee-track">
+          <span>SALCHIPAPAS</span><span>HAMBURGUESAS</span><span>PERROS CALIENTES</span>
+          <span>ASADOS</span><span>SÁNDWICH CUBANO</span><span>APLASTADOS</span>
+          <span>AREPAS</span><span>ADICIONALES</span><span>GRANIZADOS</span>
+          <span>SALCHIPAPAS</span><span>HAMBURGUESAS</span><span>PERROS CALIENTES</span>
+          <span>ASADOS</span><span>SÁNDWICH CUBANO</span><span>APLASTADOS</span>
+          <span>AREPAS</span><span>ADICIONALES</span><span>GRANIZADOS</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="store-layout" id="menu">
+      <aside class="category-sidebar" aria-labelledby="categories-title">
+        <p class="eyebrow">EXPLORA LA CARTA</p>
+        <h2 id="categories-title">Categorías</h2>
+        <nav class="category-list" id="categoryList" aria-label="Filtrar por categoría"></nav>
+      </aside>
+
+      <section class="menu-section" aria-labelledby="menu-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">NUESTRO MENÚ</p>
+            <h2 id="menu-title">¿Qué se te antoja<span>?</span></h2>
+          </div>
+          <span class="menu-count" id="menuCount" aria-live="polite"></span>
+        </div>
+        <p class="catalog-status" id="catalogStatus" role="status" hidden></p>
+        <div class="product-grid" id="productGrid" aria-live="polite"></div>
+      </section>
+
+      <button class="cart-backdrop" id="cartBackdrop" type="button" aria-label="Cerrar carrito" tabindex="-1"></button>
+      <aside class="cart-panel" id="cartPanel" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true">
+        <div class="cart-heading">
+          <div>
+            <p class="eyebrow">QUE EMPIECE LO BUENO</p>
+            <h2 id="cartTitle">Tu pedido <span class="cart-count" id="cartCount">0</span></h2>
+          </div>
+          <button class="icon-button close-cart" id="closeCartButton" type="button" aria-label="Cerrar carrito">×</button>
+        </div>
+
+        <div class="cart-items" id="cartItems" aria-live="polite"></div>
+        <div class="cart-empty" id="cartEmpty">
+          <span class="empty-icon" aria-hidden="true">＋</span>
+          <p>Tu carrito está esperando algo rico.</p>
+          <span>Agrega un producto para empezar.</span>
+        </div>
+
+        <div class="cart-summary">
+          <div class="total-row"><span>Total</span><strong id="cartTotal">$ 0</strong></div>
+          <p class="checkout-hint">Confirma tu pedido directamente por WhatsApp.</p>
+          <button class="whatsapp-button" id="whatsappButton" type="button" disabled>
+            <span>¡Pedir por WhatsApp!</span><span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <section class="hours-section" id="hours" aria-labelledby="hours-title">
+      <div class="hours-copy">
+        <p class="eyebrow">PASA POR TU ANTOJO</p>
+        <h2 id="hours-title">Aquí te esperamos<span>.</span></h2>
+        <p>Preparamos todo al momento. Revisa nuestros horarios antes de hacer tu pedido.</p>
+      </div>
+      <div class="hours-card">
+        <h3>Horarios de atención</h3>
+        <dl class="hours-list">
+          <div><dt>Domingo</dt><dd>5:00 p. m. – 11:00 p. m.</dd></div>
+          <div><dt>Lunes</dt><dd>5:00 p. m. – 11:00 p. m.</dd></div>
+          <div class="closed-day"><dt>Martes</dt><dd>Cerrado</dd></div>
+          <div><dt>Miércoles</dt><dd>5:00 p. m. – 11:00 p. m.</dd></div>
+          <div><dt>Jueves</dt><dd>5:00 p. m. – 11:00 p. m.</dd></div>
+          <div><dt>Viernes</dt><dd>5:00 p. m. – 11:00 p. m.</dd></div>
+          <div><dt>Sábado</dt><dd>5:00 p. m. – 11:00 p. m.</dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>LA ESQUINA · COMIDA RÁPIDA</span>
+    <button class="admin-entry" id="adminEntryButton" type="button">Panel de administración</button>
+  </footer>
+
+  <div class="admin-overlay" id="adminOverlay" hidden>
+    <section class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="adminPanelTitle">
+      <header class="admin-dialog-heading">
+        <div>
+          <p class="eyebrow">LA ESQUINA</p>
+          <h2 id="adminPanelTitle">Administración</h2>
+        </div>
+        <button class="icon-button" id="closeAdminButton" type="button" aria-label="Cerrar administración">×</button>
+      </header>
+
+      <section class="admin-login" id="adminLoginPanel">
+        <p>Ingresa con la cuenta autorizada para administrar el menú.</p>
+        <form id="adminLoginForm">
+          <label class="admin-field">
+            Usuario
+            <input id="adminUsername" name="username" type="text" autocomplete="username" required>
+          </label>
+          <div class="admin-field">
+            <label for="adminPassword">Contraseña</label>
+            <div class="password-control">
+              <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+              <button class="password-toggle" id="toggleAdminPassword" type="button"
+                aria-controls="adminPassword" aria-pressed="false" aria-label="Mostrar contraseña">Mostrar</button>
+            </div>
+          </div>
+          <p class="admin-message" id="adminLoginMessage" role="status"></p>
+          <button class="admin-primary" type="submit">Ingresar</button>
+        </form>
+      </section>
+
+      <section class="admin-dashboard" id="adminDashboard" hidden>
+        <div class="admin-toolbar">
+          <p>Sesión autorizada como <strong>ADMIN</strong></p>
+          <button class="admin-secondary" id="adminSignOutButton" type="button">Cerrar sesión</button>
+        </div>
+        <p class="admin-message" id="adminProductMessage" role="status"></p>
+        <section class="admin-section" aria-labelledby="adminPricesTitle">
+          <h3 id="adminPricesTitle">Cambiar precios</h3>
+          <div class="admin-product-list" id="adminProductList"></div>
+        </section>
+        <section class="admin-section" aria-labelledby="adminAddTitle">
+          <h3 id="adminAddTitle">Agregar producto</h3>
+          <form id="newProductForm" class="admin-form">
+            <label class="admin-field">
+              Nombre
+              <input name="name" type="text" maxlength="100" required>
+            </label>
+            <label class="admin-field">
+              Categoría
+              <select name="category_id" id="newProductCategory" required></select>
+            </label>
+            <label class="admin-field">
+              Descripción
+              <textarea name="description" rows="2" required></textarea>
+            </label>
+            <label class="admin-field">
+              Precio en pesos
+              <input name="price" type="number" min="0" step="100" required>
+            </label>
+            <label class="admin-field">
+              Etiqueta
+              <input name="tag" type="text" maxlength="40" placeholder="Nuevo">
+            </label>
+            <label class="admin-field">
+              URL de la foto
+              <input name="image_url" type="url" placeholder="https://..." required>
+            </label>
+            <button class="admin-primary" type="submit">Guardar producto</button>
+          </form>
+        </section>
+      </section>
+    </section>
+  </div>
+</body>
+</html>
